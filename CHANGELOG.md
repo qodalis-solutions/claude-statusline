@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.2
+
+### Fixed
+
+- The installer no longer asks for `bash` on the PATH on Windows, where Git for
+  Windows keeps it off the PATH. 1.1.1 refused to install there.
+- Windows paths: the folder name was shown without its separators and no git
+  branch was found.
+- With a `jq` built for Windows, the extra usage line showed the currency code
+  instead of its symbol.
+- A reset time the API reports as one second before the hour is shown as the
+  hour.
+
+### Changed
+
+- Much faster, most of all on Windows, where a refresh took 8 to 10 seconds in
+  a large repository: the script now starts a handful of programs instead of
+  dozens.
+- The git branch and status are reused for 5 seconds (`git_cache_seconds`).
+- README: requirements per system and the systems it is tested on.
+
 ## 1.1.1
 
 ### Fixed

@@ -59,7 +59,7 @@ reject() {
 }
 
 echo '{"five_hour":{"utilization":99},"seven_day":{"utilization":99},"limits":[]}' > "$cache/statusline-usage-cache.json"
-touch "$cache/statusline-usage-attempt"
+date +%s > "$cache/statusline-usage-attempt"
 rendered=$(render)
 echo "$rendered"
 for expected in "Sample Model" "61%" "1h12m" "high" "current" "42%" "weekly" "73%"; do
@@ -107,7 +107,7 @@ expect "$rendered" "58%"
 echo "Extra usage in a currency without a known symbol"
 jq '.extra_usage.currency = "CHF" | .extra_usage.decimal_places = 0 | .extra_usage.used_credits = 12 | .extra_usage.monthly_limit = 100' \
     "$cache/statusline-usage-cache.json" > "$cache/chf.json" && mv "$cache/chf.json" "$cache/statusline-usage-cache.json"
-touch "$cache/statusline-usage-attempt"
+date +%s > "$cache/statusline-usage-attempt"
 rendered=$(render)
 expect "$rendered" "CHF 12/CHF 100"
 
@@ -155,7 +155,7 @@ for hidden in "v9.8.7" '$7.12' "✦" "↗" "weekly" "extra"; do
 done
 [ "$(grep -c "◂" <<<"$rendered")" = "0" ] || fail "no limit is flagged active in this fixture"
 jq '.limits[2].is_active = true' "$cache/statusline-usage-cache.json" > "$cache/active.json" && mv "$cache/active.json" "$cache/statusline-usage-cache.json"
-touch "$cache/statusline-usage-attempt"
+date +%s > "$cache/statusline-usage-attempt"
 rendered=$(render)
 grep -q "fable .*◂" <<<"$rendered" || fail "the limit flagged active should carry the marker"
 [ "$(grep -c "◂" <<<"$rendered")" = "1" ] || fail "only the active limit should carry the marker"
@@ -168,7 +168,7 @@ reject "$rendered" "fable"
 reject "$rendered" "extra"
 expect "$rendered" "80%"
 [ ! -e "$cache/statusline-usage-attempt" ] || fail "the usage API must not be called when it is turned off"
-touch "$cache/statusline-usage-attempt"
+date +%s > "$cache/statusline-usage-attempt"
 
 echo "A broken configuration file falls back to the defaults"
 echo '{ not json' > "$config"
@@ -206,6 +206,40 @@ sample=$(jq --arg cwd "$work/project" '.cwd = $cwd' <<<"$full_sample")
 rendered=$(render)
 expect "$rendered" "project (main*)"
 rm "$config"
+
+echo "Git status is cached for a few seconds"
+echo four > "$work/project/four.txt"
+rendered=$(render)
+expect "$rendered" "project (main ↑1 ~2)"
+echo '{ "git_cache_seconds": 0 }' > "$config"
+rendered=$(render)
+expect "$rendered" "project (main ↑1 ~3)"
+rm "$config"
+
+echo "A jq that ends its lines with a carriage return, as on Windows"
+mkdir "$work/crlf-bin"
+real_jq=$(command -v jq)
+cat > "$work/crlf-bin/jq" <<SHIM
+#!/bin/bash
+"$real_jq" "\$@" | sed $'s/\$/\\r/'
+exit "\${PIPESTATUS[0]}"
+SHIM
+chmod +x "$work/crlf-bin/jq"
+echo '{ "segments": { "active_limit": true } }' > "$config"
+rendered=$(PATH="$work/crlf-bin:$PATH" render)
+echo "$rendered"
+for expected in "Sample Model │" "● high" "42%" "CHF 12/CHF 100 " "jan 15"; do
+    expect "$rendered" "$expected"
+done
+grep -q "fable .*◂" <<<"$rendered" || fail "the active limit marker should survive carriage returns"
+reject "$rendered" $'\r'
+rm "$config"
+
+echo "Windows paths"
+sample=$(jq '.cwd = "C:\\Users\\someone\\Work\\my-project"' <<<"$full_sample")
+rendered=$(render)
+echo "$rendered" | head -1
+expect "$rendered" "│ my-project │"
 sample="$full_sample"
 
 echo "Empty input"
