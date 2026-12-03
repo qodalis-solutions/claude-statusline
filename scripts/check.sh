@@ -56,12 +56,13 @@ for packed in bin/install.js bin/statusline.sh LICENSE README.md package.json; d
     [ -f "$work/unpacked/package/$packed" ] || fail "tarball is missing $packed"
 done
 
-echo "Publish dry run keeps the manifest as written"
+echo "Manifest is already in the form npm publishes"
 # npm rewrites entries it considers malformed (a bin path starting with ./,
 # for one) and only warns, so what gets published differs from this file.
-dry_run=$(cd "$root" && npm publish --dry-run 2>&1)
-if grep -q "errors corrected" <<<"$dry_run"; then
-    grep "npm warn" <<<"$dry_run" >&2
+mkdir "$work/manifest"
+cp "$root/package.json" "$work/manifest/package.json"
+(cd "$work/manifest" && npm pkg fix >/dev/null 2>&1)
+if ! diff <(jq -S . "$root/package.json") <(jq -S . "$work/manifest/package.json") >&2; then
     fail "npm would rewrite package.json on publish; run 'npm pkg fix'"
 fi
 
