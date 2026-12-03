@@ -1,16 +1,42 @@
 {
-  "name": "@kamranahmedse/claude-statusline",
+  "name": "@qodalis/claude-statusline",
   "version": "1.0.7",
-  "description": "A status line for Claude Code CLI showing model, context usage, rate limits, and more",
+  "description": "A status line for Claude Code showing model, context usage, git branch, session time, effort level and rate limits",
   "bin": {
     "claude-statusline": "./bin/install.js"
+  },
+  "files": [
+    "bin",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "bash scripts/check.sh"
   },
   "keywords": [
     "claude",
     "claude-code",
     "statusline",
+    "status-line",
     "cli"
   ],
   "license": "MIT",
-  "author": "Kamran Ahmed"
+  "author": "Nicolae Lupei <nicolae.lupei@qodalis.com>",
+  "contributors": [
+    "Kamran Ahmed"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qodalis-solutions/claude-statusline.git"
+  },
+  "homepage": "https://github.com/qodalis-solutions/claude-statusline#readme",
+  "bugs": {
+    "url": "https://github.com/qodalis-solutions/claude-statusline/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
