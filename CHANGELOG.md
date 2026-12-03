@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1
+
+### Fixed
+
+- On Linux, a limit without a reset time was shown as resetting at midnight.
+
+### Changed
+
+- The README opens with a real capture of the status line.
+- The checks also run on Windows (Git Bash).
+
 ## 1.1.0
 
 ### Added
