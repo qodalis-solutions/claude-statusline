@@ -57,8 +57,8 @@ for packed in bin/install.js bin/statusline.sh LICENSE README.md package.json; d
 done
 
 echo "Publish dry run keeps the manifest as written"
-# npm drops entries it considers invalid (a bin path starting with ./, for
-# one) with only a warning, which publishes a package npx cannot run.
+# npm rewrites entries it considers malformed (a bin path starting with ./,
+# for one) and only warns, so what gets published differs from this file.
 dry_run=$(cd "$root" && npm publish --dry-run 2>&1)
 if grep -q "errors corrected" <<<"$dry_run"; then
     grep "npm warn" <<<"$dry_run" >&2
