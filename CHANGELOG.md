@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- The installer reported `jq`, `curl` and `git` as missing when started from
+  PowerShell or cmd on Windows. It also checks for `bash` there, and suggests
+  `winget` or `apt` instead of `brew` where that fits.
 - On Linux, a limit without a reset time was shown as resetting at midnight.
 
 ### Changed

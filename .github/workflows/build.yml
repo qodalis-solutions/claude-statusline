@@ -26,3 +26,21 @@ jobs:
 
       - name: Check the script, the installer and the packed tarball
         run: npm test
+
+      # The installer is usually started from PowerShell on Windows, where
+      # the tools Git Bash provides are not all on the PATH.
+      - name: Install and uninstall from PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP 'statusline-home'
+          New-Item -ItemType Directory -Path $env:USERPROFILE | Out-Null
+          node bin/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'the installer failed' }
+          if (-not (Test-Path (Join-Path $env:USERPROFILE '.claude/statusline.sh'))) { throw 'statusline.sh was not installed' }
+          $settings = Get-Content (Join-Path $env:USERPROFILE '.claude/settings.json') -Raw | ConvertFrom-Json
+          if ($settings.statusLine.type -ne 'command') { throw 'the statusLine setting was not written' }
+          node bin/install.js --uninstall
+          if ($LASTEXITCODE -ne 0) { throw 'the uninstaller failed' }
+          if (Test-Path (Join-Path $env:USERPROFILE '.claude/statusline.sh')) { throw 'statusline.sh was left behind' }
