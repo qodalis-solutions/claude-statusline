@@ -5,14 +5,7 @@ model, how full the context window is, where you are working, what the session
 has cost and how much of your rate limits you have used, including limits that
 apply to a single model. Every part can be turned on or off.
 
-```
-Fable 5.2 v2.1.326 │ ✍️ 25% │ my-project (main ↑1 ~3) │ ⏱ 1h12m │ $7.12 │ ● high ✦
-
-current ●●●●○○○○○○  42% ⟳ 2:00pm
-weekly  ●●●●●●●○○○  73% ⟳ dec 9, 9:00am ↗ 140%
-fable   ●●●○○○○○○○  29% ⟳ dec 9, 9:00am
-extra   ●○○○○○○○○○ €22.07/€100.00 ⟳ jan 1
-```
+![The status line: model, version, context, folder and git status, duration, cost and effort on the first line, then the current, weekly, per-model and extra usage limits as coloured bars](./.github/demo.png)
 
 ## Contents
 
@@ -227,6 +220,17 @@ installed script:
 
 ```bash
 cp bin/statusline.sh ~/.claude/statusline.sh
+```
+
+The image at the top of this page is real output. `scripts/demo.js` runs the
+script against a throwaway git repository and sample session data and writes
+the coloured result as an HTML page, which is then captured with headless
+Chrome:
+
+```bash
+node scripts/demo.js demo.html
+chrome --headless --screenshot=.github/demo.png --window-size=860,214 \
+    --force-device-scale-factor=2 --hide-scrollbars demo.html
 ```
 
 Claude Code pipes the session data to the script as JSON on stdin and shows
