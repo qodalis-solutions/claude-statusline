@@ -32,29 +32,34 @@ function fail(msg) {
   console.error(`  ${red}✗${reset} ${msg}`);
 }
 
+function hasCommand(name) {
+  const { spawnSync } = require("child_process");
+  // `which` does not exist in PowerShell or cmd; `where` is its Windows twin.
+  const finder = process.platform === "win32" ? "where" : "which";
+  return spawnSync(finder, [name], { stdio: "ignore" }).status === 0;
+}
+
 function checkDeps() {
-  const { execSync } = require("child_process");
-  const missing = [];
-
-  try {
-    execSync("which jq", { stdio: "ignore" });
-  } catch {
-    missing.push("jq");
+  const required = ["jq", "curl", "git"];
+  // On Windows, Claude Code runs the status line with Git Bash.
+  if (process.platform === "win32") {
+    required.push("bash");
   }
+  return required.filter((name) => !hasCommand(name));
+}
 
-  try {
-    execSync("which curl", { stdio: "ignore" });
-  } catch {
-    missing.push("curl");
+function installHints(missing) {
+  const hints = [];
+  if (process.platform === "win32") {
+    if (missing.includes("jq")) hints.push("winget install jqlang.jq");
+    if (missing.includes("git") || missing.includes("bash")) hints.push("winget install Git.Git");
+    if (hints.length > 0) hints.push("then open a new terminal");
+  } else if (process.platform === "darwin") {
+    if (missing.includes("jq")) hints.push("brew install jq");
+  } else {
+    if (missing.includes("jq")) hints.push("sudo apt install jq   (or your distribution's package manager)");
   }
-
-  try {
-    execSync("which git", { stdio: "ignore" });
-  } catch {
-    missing.push("git");
-  }
-
-  return missing;
+  return hints;
 }
 
 function uninstall() {
@@ -112,12 +117,12 @@ function run() {
   if (missing.length > 0) {
     fail(`Missing required dependencies: ${missing.join(", ")}`);
     log(`  Install them and try again.`);
-    if (missing.includes("jq")) {
-      log(`  ${dim}brew install jq${reset}`);
+    for (const hint of installHints(missing)) {
+      log(`  ${dim}${hint}${reset}`);
     }
     process.exit(1);
   }
-  success("Dependencies found (jq, curl, git)");
+  success("Dependencies found");
 
   if (!fs.existsSync(CLAUDE_DIR)) {
     fs.mkdirSync(CLAUDE_DIR, { recursive: true });

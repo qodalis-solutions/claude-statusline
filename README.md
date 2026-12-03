@@ -45,12 +45,13 @@ the version you had before.
 - curl to fetch the limits Claude Code does not supply
 - git for the branch, status and worktree
 - Node.js 18 or later, only to run the installer
-- macOS or Linux, with bash
-
-On macOS:
+- macOS, Linux, or Windows with [Git for Windows](https://git-scm.com/download/win),
+  whose Git Bash is what Claude Code uses to run the status line
 
 ```bash
-brew install jq
+brew install jq            # macOS
+sudo apt install jq        # Debian, Ubuntu
+winget install jqlang.jq   # Windows; then open a new terminal
 ```
 
 ## What it shows
