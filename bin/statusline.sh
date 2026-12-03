@@ -78,6 +78,8 @@ format_epoch_time() {
 
 iso_to_epoch() {
     local iso_str="$1"
+    # GNU date reads an empty string as midnight today.
+    [ -z "$iso_str" ] && return 1
 
     local epoch
     epoch=$(date -d "${iso_str}" +%s 2>/dev/null)

@@ -101,6 +101,7 @@ echo "$rendered"
 expect "$rendered" "25%"
 grep -q "⏱" <<<"$rendered" && fail "no duration should be shown when none is known"
 [ "$(grep -c "99%" <<<"$rendered")" = "2" ] || fail "without limits on stdin, the 5-hour and 7-day limits should come from the usage API"
+reject "$(grep "99%" <<<"$rendered")" "⟳"
 expect "$rendered" "58%"
 
 echo "Extra usage in a currency without a known symbol"
@@ -235,13 +236,13 @@ npm install --silent --no-audit --no-fund --prefix "$work/prefix" "$work/$tarbal
 installer="$work/prefix/node_modules/.bin/claude-statusline"
 [ -x "$installer" ] || fail "the installed package exposes no claude-statusline command"
 
-HOME="$work/home" "$installer" >/dev/null
+HOME="$work/home" USERPROFILE="$work/home" "$installer" >/dev/null
 [ -x "$work/home/.claude/statusline.sh" ] || fail "installer did not write an executable statusline.sh"
 installed=$(jq -r '.statusLine.command' "$work/home/.claude/settings.json")
 [ "$installed" = 'bash "$HOME/.claude/statusline.sh"' ] || fail "installer wrote an unexpected statusLine command: $installed"
 [ "$(jq -r '.model' "$work/home/.claude/settings.json")" = "keep-me" ] || fail "installer dropped an existing setting"
 
-HOME="$work/home" "$installer" --uninstall >/dev/null
+HOME="$work/home" USERPROFILE="$work/home" "$installer" --uninstall >/dev/null
 [ ! -e "$work/home/.claude/statusline.sh" ] || fail "uninstall left statusline.sh behind"
 [ "$(jq -r '.statusLine // "gone"' "$work/home/.claude/settings.json")" = "gone" ] || fail "uninstall left the statusLine setting"
 [ "$(jq -r '.model' "$work/home/.claude/settings.json")" = "keep-me" ] || fail "uninstall dropped an existing setting"
