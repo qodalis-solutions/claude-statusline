@@ -4,11 +4,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches-ignore: [main]
 
 jobs:
   check:
     runs-on: ${{ matrix.os }}
+    # GitHub's macOS runners are often unavailable for long stretches; a job
+    # that never got a runner must not fail the build.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:

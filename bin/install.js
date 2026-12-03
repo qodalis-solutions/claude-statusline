@@ -40,19 +40,16 @@ function hasCommand(name) {
 }
 
 function checkDeps() {
-  const required = ["jq", "curl", "git"];
-  // On Windows, Claude Code runs the status line with Git Bash.
-  if (process.platform === "win32") {
-    required.push("bash");
-  }
-  return required.filter((name) => !hasCommand(name));
+  // bash is not checked: on Windows it comes with Git for Windows, which
+  // keeps it off the PATH, and Claude Code finds it there by itself.
+  return ["jq", "curl", "git"].filter((name) => !hasCommand(name));
 }
 
 function installHints(missing) {
   const hints = [];
   if (process.platform === "win32") {
     if (missing.includes("jq")) hints.push("winget install jqlang.jq");
-    if (missing.includes("git") || missing.includes("bash")) hints.push("winget install Git.Git");
+    if (missing.includes("git")) hints.push("winget install Git.Git");
     if (hints.length > 0) hints.push("then open a new terminal");
   } else if (process.platform === "darwin") {
     if (missing.includes("jq")) hints.push("brew install jq");

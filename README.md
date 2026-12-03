@@ -1,5 +1,8 @@
 # @qodalis/claude-statusline
 
+[![Build & Test](https://github.com/qodalis-solutions/claude-statusline/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/qodalis-solutions/claude-statusline/actions/workflows/build.yml)
+[![npm](https://img.shields.io/npm/v/@qodalis/claude-statusline)](https://www.npmjs.com/package/@qodalis/claude-statusline)
+
 A status line for [Claude Code](https://claude.com/claude-code) that shows the
 model, how full the context window is, where you are working, what the session
 has cost and how much of your rate limits you have used, including limits that
@@ -33,6 +36,8 @@ The installer:
 4. sets `statusLine` in `~/.claude/settings.json`, leaving every other setting
    as it was.
 
+On Windows the folder is `%USERPROFILE%\.claude`.
+
 Restart Claude Code to see it.
 
 To update, run the same command again. Your configuration file is never
@@ -41,18 +46,47 @@ the version you had before.
 
 ## Requirements
 
-- [jq](https://jqlang.github.io/jq/) to read the session data
-- curl to fetch the limits Claude Code does not supply
-- git for the branch, status and worktree
-- Node.js 18 or later, only to run the installer
-- macOS, Linux, or Windows with [Git for Windows](https://git-scm.com/download/win),
-  whose Git Bash is what Claude Code uses to run the status line
+The status line needs `jq`, `curl` and `git`; the installer also needs Node.js
+18 or later. Install whatever is missing for your system, then run the
+[install](#install) command.
+
+### macOS
 
 ```bash
-brew install jq            # macOS
-sudo apt install jq        # Debian, Ubuntu
-winget install jqlang.jq   # Windows; then open a new terminal
+brew install jq
 ```
+
+`curl` and `git` come with the Xcode command line tools
+(`xcode-select --install`).
+
+### Linux
+
+```bash
+sudo apt install jq curl git      # Debian, Ubuntu
+sudo dnf install jq curl git      # Fedora
+```
+
+### Windows
+
+```powershell
+winget install Git.Git
+winget install jqlang.jq
+```
+
+Open a new terminal afterwards so the tools are found. `curl` is part of
+Windows. Claude Code runs the status line with the Git Bash that comes with
+Git for Windows; you can run the installer from PowerShell, cmd or Git Bash.
+
+### Tested on
+
+| System | Shell | Status |
+| --- | --- | --- |
+| macOS | bash 3.2, the system shell | ✅ |
+| Linux (Ubuntu) | bash 5 | ✅ |
+| Windows | Git Bash, bash 5; installer from PowerShell | ✅ |
+
+The same checks run on all three systems for every change; see
+[Development](#development).
 
 ## What it shows
 
@@ -112,7 +146,8 @@ change that, create `~/.claude/statusline.json`:
     "session_name": true
   },
   "bar_width": 10,
-  "usage_api": true
+  "usage_api": true,
+  "git_cache_seconds": 5
 }
 ```
 
@@ -121,6 +156,7 @@ change that, create `~/.claude/statusline.json`:
 | `segments` | `true` or `false` per segment, using the names in the tables above. Segments you leave out keep their default | all defaults |
 | `bar_width` | Number of dots in the limit bars, from 4 to 40 | `10` |
 | `usage_api` | `false` stops every call to Anthropic's usage API. The per-model limits and extra usage then disappear, and the main limits show only when Claude Code supplies them | `true` |
+| `git_cache_seconds` | How long the git branch and status are reused before `git status` runs again. `0` runs it on every refresh | `5` |
 
 The file is read on every refresh, so changes apply without restarting Claude
 Code. A file that is not valid JSON is ignored and the defaults are used.
@@ -185,9 +221,14 @@ echo '{"model":{"display_name":"Test"}}' | bash ~/.claude/statusline.sh
 JSON with `jq . ~/.claude/statusline.json`; a file that does not parse is
 ignored.
 
-**The status line feels slow.** Most of the time goes to `git status`, which
-is slow in very large repositories. Turning off `git_status` and `worktree`
-skips the extra git calls.
+**The status line feels slow.** Almost all of the time goes to `git status`,
+which takes seconds in a very large repository or one with many submodules,
+more so on Windows. Its result is reused for 5 seconds; raise
+`git_cache_seconds` to run it less often, or turn the `git` segment off to
+skip git altogether.
+
+**The branch or the changed-file count is a few seconds behind.** That is the
+git cache; set `git_cache_seconds` to `0` to turn it off.
 
 ## Uninstall
 
@@ -215,6 +256,16 @@ network calls. It checks the syntax of both files, renders status lines from
 sample input (every segment, the configuration file, the usage API fallback,
 git status and worktrees in a throwaway repository), and installs and
 uninstalls the packed tarball in a throwaway home directory.
+
+GitHub Actions runs these checks on Linux, macOS and Windows for every push
+and pull request, and on Windows also installs and uninstalls from PowerShell.
+GitHub's macOS runners are sometimes unavailable for long stretches, so the
+macOS job is allowed to fail without failing the build.
+
+The script has to run on bash 3.2, which is what macOS ships, and it starts as
+few programs as it can because starting one is slow on Windows: helpers return
+their result in `$REPLY` instead of printing it, and each JSON document is read
+with a single `jq` call.
 
 To try a change in your own Claude Code, copy your working copy over the
 installed script:
@@ -244,7 +295,6 @@ fields available.
 Publishing runs from GitHub Actions on every push to `main`. It publishes to
 npm when the version in `package.json` is not on npm yet, so a release is a
 version bump merged to `main`, with an entry in [CHANGELOG.md](CHANGELOG.md).
-Pull requests and other branches run `npm test` on Linux and macOS.
 
 ## Credits
 

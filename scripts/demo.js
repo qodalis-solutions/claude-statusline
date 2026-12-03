@@ -75,7 +75,7 @@ fs.writeFileSync(
     ],
   }),
 );
-fs.writeFileSync(path.join(cache, "statusline-usage-attempt"), "");
+fs.writeFileSync(path.join(cache, "statusline-usage-attempt"), `${now}\n`);
 
 const session = {
   model: { display_name: "Fable 5.2" },
