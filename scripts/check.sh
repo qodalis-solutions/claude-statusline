@@ -56,16 +56,29 @@ for packed in bin/install.js bin/statusline.sh LICENSE README.md package.json; d
     [ -f "$work/unpacked/package/$packed" ] || fail "tarball is missing $packed"
 done
 
-echo "Install and uninstall round trip"
-mkdir "$work/home/.claude"
+echo "Publish dry run keeps the manifest as written"
+# npm drops entries it considers invalid (a bin path starting with ./, for
+# one) with only a warning, which publishes a package npx cannot run.
+dry_run=$(cd "$root" && npm publish --dry-run 2>&1)
+if grep -q "errors corrected" <<<"$dry_run"; then
+    grep "npm warn" <<<"$dry_run" >&2
+    fail "npm would rewrite package.json on publish; run 'npm pkg fix'"
+fi
+
+echo "Install and uninstall round trip through the bin entry"
+mkdir "$work/home/.claude" "$work/prefix"
 echo '{"model":"keep-me"}' > "$work/home/.claude/settings.json"
-HOME="$work/home" node "$work/unpacked/package/bin/install.js" >/dev/null
+npm install --silent --no-audit --no-fund --prefix "$work/prefix" "$work/$tarball"
+installer="$work/prefix/node_modules/.bin/claude-statusline"
+[ -x "$installer" ] || fail "the installed package exposes no claude-statusline command"
+
+HOME="$work/home" "$installer" >/dev/null
 [ -x "$work/home/.claude/statusline.sh" ] || fail "installer did not write an executable statusline.sh"
 installed=$(jq -r '.statusLine.command' "$work/home/.claude/settings.json")
 [ "$installed" = 'bash "$HOME/.claude/statusline.sh"' ] || fail "installer wrote an unexpected statusLine command: $installed"
 [ "$(jq -r '.model' "$work/home/.claude/settings.json")" = "keep-me" ] || fail "installer dropped an existing setting"
 
-HOME="$work/home" node "$work/unpacked/package/bin/install.js" --uninstall >/dev/null
+HOME="$work/home" "$installer" --uninstall >/dev/null
 [ ! -e "$work/home/.claude/statusline.sh" ] || fail "uninstall left statusline.sh behind"
 [ "$(jq -r '.statusLine // "gone"' "$work/home/.claude/settings.json")" = "gone" ] || fail "uninstall left the statusLine setting"
 [ "$(jq -r '.model' "$work/home/.claude/settings.json")" = "keep-me" ] || fail "uninstall dropped an existing setting"
