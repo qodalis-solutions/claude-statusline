@@ -16,6 +16,7 @@ fail() {
 echo "Syntax"
 bash -n "$root/bin/statusline.sh"
 node --check "$root/bin/install.js"
+node --check "$root/scripts/demo.js"
 
 echo "Render from sample input"
 reset_at=$(( $(date +%s) + 3600 ))
