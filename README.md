@@ -257,8 +257,8 @@ sample input (every segment, the configuration file, the usage API fallback,
 git status and worktrees in a throwaway repository), and installs and
 uninstalls the packed tarball in a throwaway home directory.
 
-GitHub Actions runs these checks on Linux, macOS and Windows for every push
-and pull request, and on Windows also installs and uninstalls from PowerShell.
+GitHub Actions runs these checks on Linux, macOS and Windows for every pull
+request and on `main`, and on Windows also installs and uninstalls from PowerShell.
 GitHub's macOS runners are sometimes unavailable for long stretches, so the
 macOS job is allowed to fail without failing the build.
 

@@ -1,9 +1,12 @@
 name: Build & Test
 
+# Once per change: on the pull request, and on main after the merge. Running
+# on every push as well would build a pull request's branch twice.
 on:
   pull_request:
     branches: [main]
   push:
+    branches: [main]
 
 jobs:
   check:
