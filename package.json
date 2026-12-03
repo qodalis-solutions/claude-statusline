@@ -1,6 +1,6 @@
 {
   "name": "@qodalis/claude-statusline",
-  "version": "1.0.8",
+  "version": "1.0.7",
   "description": "A status line for Claude Code showing model, context usage, git branch, session time, effort level and rate limits",
   "bin": {
     "claude-statusline": "bin/install.js"
