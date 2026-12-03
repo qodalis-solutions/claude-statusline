@@ -1,0 +1,41 @@
+# Changelog
+
+## 1.1.0
+
+### Added
+
+- Per-model weekly limits (a `fable` line, for example) when the plan has one,
+  read from Anthropic's usage API.
+- Claude Code version after the model name.
+- Session cost at API prices, as reported by Claude Code.
+- Indicators for extended thinking (`✦`) and fast mode (`↯ fast`).
+- Git status: commits ahead of and behind the upstream branch and the number
+  of changed files.
+- The main repository's name when working in a linked git worktree.
+- A pace warning (`↗ 140%`) on a limit that is on course to run out before it
+  resets.
+- Optional segments, off by default: the session name, a marker once the
+  conversation passes 200,000 tokens, and a marker on the limit the usage API
+  flags as active.
+- A configuration file, `~/.claude/statusline.json`, to turn any segment on or
+  off, set the bar width and stop calls to the usage API.
+- `CLAUDE_STATUSLINE_CONFIG` and `CLAUDE_STATUSLINE_CACHE_DIR` to move the
+  configuration file and the cache.
+
+### Changed
+
+- The usage API is now called even when Claude Code supplies the main limits,
+  at most every 5 minutes, because the per-model limits and extra usage are
+  only available there. Extra usage no longer goes stale during a long session.
+- The context percentage is the figure Claude Code reports, and is computed
+  from token counts only when that is missing.
+
+### Fixed
+
+- The session duration was never shown on current Claude Code versions.
+- Extra usage was always shown in dollars; it now uses the account's currency.
+
+## 1.0.7
+
+First release as `@qodalis/claude-statusline`, identical in behaviour to
+`@kamranahmedse/claude-statusline` 1.0.7.
